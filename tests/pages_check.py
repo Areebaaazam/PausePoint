@@ -1,6 +1,6 @@
 """Check the static demo via a real Chromium browser, including downloads and mobile."""
 import argparse, json
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 p=argparse.ArgumentParser()
 p.add_argument("--url",required=True)
 p.add_argument("--chromium")
@@ -12,9 +12,9 @@ with sync_playwright() as w:
         errors=[]
         page.on("pageerror",lambda e: errors.append(str(e)))
         page.goto(a.url)
-        page.wait_for_function("document.querySelectorAll('#scenario option').length===20")
+        expect(page.locator("#scenario option")).to_have_count(20)
         page.locator("#demo").click()
-        page.wait_for_function("document.querySelector('#counter').textContent==='4 / 9'")
+        expect(page.locator("#counter")).to_have_text("4 / 9")
         assert page.locator("#view .scene").count()==2
         assert "permission-denied" in page.locator("#findings").inner_text()
         with page.expect_download() as d:
@@ -25,15 +25,15 @@ with sync_playwright() as w:
         page.locator("#next").click()
         assert page.locator("#counter").inner_text()=="5 / 9"
         page.locator("#paired").click()
-        page.wait_for_function("document.querySelector('#view').dataset.layout==='pair'")
+        expect(page.locator("#view")).to_have_attribute("data-layout","pair")
         assert page.locator("#view .scene").count()==4
         page.locator("#seed").select_option("2026")
         page.locator("#benchmark").click()
-        page.wait_for_function("document.querySelectorAll('#metrics tbody tr').length===40")
+        expect(page.locator("#metrics tbody tr")).to_have_count(40)
         page.locator("#mode").select_option("intervene")
         page.locator("#scenario").select_option("not-now")
         page.locator("#run").click()
-        page.wait_for_function("document.querySelector('#metrics caption').textContent.includes('intervene')")
+        expect(page.locator("#metrics caption")).to_contain_text("intervene")
         assert "INTERVENTION" in page.locator("#view").inner_text()
         assert not errors,errors
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
