@@ -1,5 +1,6 @@
 """PausePoint local app: standard-library HTTP, SQLite, no external requests."""
 import argparse, csv, io, json, os, re, sqlite3, threading, time
+from contextlib import contextmanager
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -83,7 +84,12 @@ class Store:
                     CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY, body TEXT NOT NULL);
                     CREATE TABLE IF NOT EXISTS customs(id TEXT PRIMARY KEY, body TEXT NOT NULL);
                     PRAGMA user_version=1; COMMIT;""")
-    def connect(self): return sqlite3.connect(self.path,timeout=4)
+    @contextmanager
+    def connect(self):
+        db=sqlite3.connect(self.path,timeout=4)
+        try:
+            with db: yield db
+        finally: db.close()
     def save(self,v):
         with self.connect() as db:
             id=db.execute("INSERT INTO entries(body) VALUES(?)",(json.dumps(v),)).lastrowid
@@ -114,17 +120,23 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass  # No cues, paths or debug details in logs.
     def safe_host(self):
         a=self.server.server_address[1]
-        return self.headers.get("Host") in {f"127.0.0.1:{a}",f"localhost:{a}"}
+        hosts=self.headers.get_all("Host",[])
+        return len(hosts)==1 and hosts[0] in {f"127.0.0.1:{a}",f"localhost:{a}"}
+    def safe_origin(self):
+        origins=self.headers.get_all("Origin",[])
+        sites=self.headers.get_all("Sec-Fetch-Site",[])
+        return len(origins)<=1 and len(sites)<=1 and (not origins or origins[0]=="http://"+self.headers.get("Host","")) and all(site in ("same-origin","none") for site in sites)
     def reply(self,code,data,mime="application/json; charset=utf-8",download=None):
         b=data if isinstance(data,bytes) else json.dumps(data,ensure_ascii=True,allow_nan=False).encode()
         self.send_response(code); self.send_header("Content-Type",mime); self.send_header("Content-Length",str(len(b)))
         self.send_header("X-Content-Type-Options","nosniff"); self.send_header("Referrer-Policy","no-referrer")
         self.send_header("Cache-Control","no-store"); self.send_header("X-Frame-Options","DENY")
-        self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        self.send_header("Cross-Origin-Resource-Policy","same-origin"); self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+        self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'")
         if download: self.send_header("Content-Disposition",f'attachment; filename="{download}"')
         self.end_headers(); self.wfile.write(b)
     def get_json(self):
-        if self.headers.get("Content-Type","").split(";")[0]!="application/json": raise ScenarioError("Expected application/json")
+        if len(self.headers.get_all("Content-Type",[]))!=1 or self.headers.get("Content-Type","").split(";")[0]!="application/json": raise ScenarioError("Expected application/json")
         if len(self.headers.get_all("Content-Length",[]))!=1 or self.headers.get("Transfer-Encoding"): raise ScenarioError("Invalid request length")
         length=self.headers["Content-Length"]
         if not re.fullmatch(r"[0-9]{1,6}",length) or not 1<=int(length)<=LIMIT: raise ScenarioError("Request too large or empty")
@@ -142,7 +154,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.safe_host(): return self.reply(403,{"error":"Use the localhost address shown by the launcher."})
         try:
-            return self.read_route(urlsplit(self.path).path)
+            path=urlsplit(self.path).path
+            if (path.startswith("/api/") or path=="/health") and not self.safe_origin():
+                return self.reply(403,{"error":"Cross-origin API reads not permitted."})
+            return self.read_route(path)
         except (BrokenPipeError,ConnectionResetError):
             return
         except (sqlite3.Error, ValueError, KeyError, OSError, RecursionError):
@@ -174,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,report)
         return self.reply(404,{"error":"Not found."})
     def do_POST(self):
-        if not self.safe_host() or self.headers.get("Origin") not in (None,"http://"+self.headers.get("Host","")):
+        if not self.safe_host() or not self.safe_origin():
             return self.reply(403,{"error":"Cross-origin writes not permitted."})
         if not REQUEST_LOCK.acquire(blocking=False): return self.reply(429,{"error":"A run is already active."})
         try: result=self.dispatch_post()

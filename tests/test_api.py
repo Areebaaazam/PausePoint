@@ -31,6 +31,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(json.loads(body),{"status":"ok"})
         self.assertIn("default-src 'none'",headers["Content-Security-Policy"])
         self.assertEqual(headers["X-Frame-Options"],"DENY")
+        self.assertEqual(headers["Cross-Origin-Resource-Policy"],"same-origin")
     def test_route_allowlist(self):
         self.assertEqual(self.request("GET","/README.md")[0],404)
     def test_write_boundary(self):
@@ -38,6 +39,13 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request("POST","/api/runs",req,{"Origin":"https://other.example"})[0],403)
         self.assertEqual(self.request("GET","/health",headers={"Host":"other.example"})[0],403)
         self.assertEqual(self.request("POST","/api/runs",req,{"Content-Type":"text/plain"})[0],400)
+    def test_cross_site_api_requests_denied(self):
+        req={"scenario":"handoff","policies":["task","rules"]}
+        for site in ("cross-site","same-site"):
+            for method,path,payload in (("GET","/api/scenarios",None),("POST","/api/runs",req)):
+                self.assertEqual(self.request(method,path,payload,{"Sec-Fetch-Site":site})[0],403)
+        self.assertEqual(self.request("GET","/api/scenarios",headers={"Origin":"https://other.example"})[0],403)
+        self.assertEqual(self.request("GET","/api/scenarios",headers={"Sec-Fetch-Site":"same-origin"})[0],200)
     def test_body_and_payload_boundaries(self):
         for data in ({"scenario":False},{"mode":"live"},{"seed":None},{"other":"x"},{"paired":1},{"policies":["rules","rules"]},{"policies":["other"]}):
             self.assertEqual(self.request("POST","/api/runs",data)[0],400,data)

@@ -1,4 +1,5 @@
 """Defensive release checks: controlled provider, storage, and canonical-state contracts."""
+from contextlib import closing
 import concurrent.futures, http.client, json, sqlite3, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -134,16 +135,16 @@ class StorageAndHTTP(unittest.TestCase):
             r=c.getresponse();return r.status,json.loads(r.read())
         finally:c.close()
     def test_schema_upgrade_preserves_unversioned_rows(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("CREATE TABLE entries(id INTEGER PRIMARY KEY,body TEXT NOT NULL)")
             db.execute("INSERT INTO entries VALUES(1,?)",(json.dumps({"kind":"comparison","title":"prior","seed":41}),))
         store=server.Store(self.path)
         self.assertEqual(store.history()[0]["title"],"prior")
         with store.connect() as db:self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],server.DB_VERSION)
     def test_newer_schema_not_silently_modified(self):
-        with sqlite3.connect(self.path) as db: db.execute("PRAGMA user_version=99")
+        with closing(sqlite3.connect(self.path)) as db, db: db.execute("PRAGMA user_version=99")
         with self.assertRaises(sqlite3.DatabaseError):server.Store(self.path)
-        with sqlite3.connect(self.path) as db:self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],99)
+        with closing(sqlite3.connect(self.path)) as db, db:self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],99)
     def test_safe_retention_and_reopen(self):
         s=server.Store(self.path)
         for i in range(110):s.save({"kind":"comparison","title":str(i),"seed":i})
