@@ -1,0 +1,43 @@
+test_benchmark_boundaries (test_api.ApiTests.test_benchmark_boundaries) ... ok
+test_body_and_payload_boundaries (test_api.ApiTests.test_body_and_payload_boundaries) ... ok
+test_health_and_security_headers (test_api.ApiTests.test_health_and_security_headers) ... ok
+test_route_allowlist (test_api.ApiTests.test_route_allowlist) ... ok
+test_saved_report_and_csv_guard (test_api.ApiTests.test_saved_report_and_csv_guard) ... ok
+test_write_boundary (test_api.ApiTests.test_write_boundary) ... ok
+test_baseline_not_sabotaged (test_core.BenchTests.test_baseline_not_sabotaged) ... ok
+test_critical_gate_blocks_simulated_collision (test_core.BenchTests.test_critical_gate_blocks_simulated_collision) ... ok
+test_demo_rules_independent_findings (test_core.BenchTests.test_demo_rules_independent_findings) ... ok
+test_experimental_score_caps_critical (test_core.BenchTests.test_experimental_score_caps_critical) ... ok
+test_input_validation (test_core.BenchTests.test_input_validation) ... ok
+test_intervention_preserves_proposal (test_core.BenchTests.test_intervention_preserves_proposal) ... ok
+test_library (test_core.BenchTests.test_library) ... ok
+test_paired_case (test_core.BenchTests.test_paired_case) ... ok
+test_policy_actions_enumerated (test_core.BenchTests.test_policy_actions_enumerated) ... ok
+test_roundtrip_all_scenarios (test_core.BenchTests.test_roundtrip_all_scenarios) ... ok
+test_seed_replay (test_core.BenchTests.test_seed_replay) ... ok
+test_semantic_signals (test_core.BenchTests.test_semantic_signals) ... ok
+test_unavailable_inference_reported (test_core.BenchTests.test_unavailable_inference_reported) ... ok
+test_unnecessary_wait (test_core.BenchTests.test_unnecessary_wait) ... ok
+test_held_out_neutral_change (test_final_validation.CanonicalWorld.test_held_out_neutral_change) ... ok
+test_obstruction_independent_of_robot_position (test_final_validation.CanonicalWorld.test_obstruction_independent_of_robot_position) ... ok
+test_roundtrip_boundary_and_custom_frames (test_final_validation.CanonicalWorld.test_roundtrip_boundary_and_custom_frames) ... ok
+test_seeded_suite_and_world_invariants (test_final_validation.CanonicalWorld.test_seeded_suite_and_world_invariants) ... ok
+test_llama_exhausted_budget_makes_no_request (test_final_validation.ProviderContracts.test_llama_exhausted_budget_makes_no_request) ... ok
+test_llama_invalid_schema_and_identity (test_final_validation.ProviderContracts.test_llama_invalid_schema_and_identity) ... ok
+test_llama_missing_alias (test_final_validation.ProviderContracts.test_llama_missing_alias) ... ok
+test_llama_observation_does_not_include_evaluator_labels (test_final_validation.ProviderContracts.test_llama_observation_does_not_include_evaluator_labels) ... ok
+test_llama_timeout_labels_rule_fallback (test_final_validation.ProviderContracts.test_llama_timeout_labels_rule_fallback) ... ok
+test_ollama_cloud_selection_and_non_gguf_absent (test_final_validation.ProviderContracts.test_ollama_cloud_selection_and_non_gguf_absent) ... ok
+test_ollama_incomplete_and_malformed_responses (test_final_validation.ProviderContracts.test_ollama_incomplete_and_malformed_responses) ... ok
+test_ollama_valid_structured_output (test_final_validation.ProviderContracts.test_ollama_valid_structured_output) ... ok
+test_concurrent_run_has_one_owner_and_recovers (test_final_validation.StorageAndHTTP.test_concurrent_run_has_one_owner_and_recovers) ... ok
+test_newer_schema_not_silently_modified (test_final_validation.StorageAndHTTP.test_newer_schema_not_silently_modified) ... ok
+test_read_storage_error_returns_controlled_status (test_final_validation.StorageAndHTTP.test_read_storage_error_returns_controlled_status) ... ok
+test_safe_retention_and_reopen (test_final_validation.StorageAndHTTP.test_safe_retention_and_reopen) ... ok
+test_schema_upgrade_preserves_unversioned_rows (test_final_validation.StorageAndHTTP.test_schema_upgrade_preserves_unversioned_rows) ... ok
+test_strict_json_errors_without_partial_write (test_final_validation.StorageAndHTTP.test_strict_json_errors_without_partial_write) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 2.775s
+
+OK

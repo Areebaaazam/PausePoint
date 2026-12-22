@@ -1,0 +1,46 @@
+name: PausePoint verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: node --check frontend/app.js
+      - run: node --check frontend/scene3d.js
+
+  reproducibility-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Score, replay, and validate canonical 3D and SVG views
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$(mktemp -d)"
+          pids=()
+          trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done' EXIT
+          for port in 8765 8766 8767; do
+            python -m backend.server --port "$port" --db "$evidence/$port.sqlite3" &
+            pids+=("$!")
+            for ((attempt=1; attempt<=30; attempt++)); do
+              if curl --fail --silent "http://127.0.0.1:$port/health" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl --fail --silent "http://127.0.0.1:$port/health" >/dev/null
+          done
+          python scripts/independent_benchmark.py --url http://127.0.0.1:8765 > "$evidence/benchmark.json"
+          python -c 'import json, sys; a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2])); assert a==b, "Benchmark evidence changed"' "$evidence/benchmark.json" reports/independent-benchmark.json
+          python tests/browser_check.py --url http://127.0.0.1:8766
+          python tests/verify_world_render.py --url http://127.0.0.1:8767

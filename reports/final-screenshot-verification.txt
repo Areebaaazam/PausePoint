@@ -1,0 +1,1 @@
+Verified 12 native 3840×2160 application screenshots, same-seed world, refusal, intervention, 40 runs, 47 decisions per policy, 14 vs 0, JSON+CSV. Mobile 390px. No JavaScript errors or external requests.

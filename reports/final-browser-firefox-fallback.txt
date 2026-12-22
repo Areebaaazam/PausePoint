@@ -1,0 +1,1 @@
+Firefox PASS: startup, 20 scenarios, same-seed replay, pause/play, failure evidence, comparison, JSON/CSV downloads, intervention, consent pair, 40-run suite, filter, custom scenario, reload history, 390px mobile, zero JS errors, no external browser requests.

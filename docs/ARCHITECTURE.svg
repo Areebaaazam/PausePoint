@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 750" role="img" aria-labelledby="title desc">
+<title id="title">PausePoint architecture</title><desc id="desc">Loopback browser client and Python API run a chosen decision policy. A separate evaluator grades its action, optionally intervenes and records the canonical world snapshot and trace in SQLite.</desc>
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 10 6 0 11Z" fill="#6de8d3"/></marker></defs>
+<rect width="1280" height="750" rx="30" fill="#101d28"/>
+<g font-family="system-ui, sans-serif"><text x="60" y="54" fill="#79ebd9" font-size="15" font-weight="700" letter-spacing="4">P A U S E P O I N T   /   A R C H I T E C T U R E</text>
+<text x="60" y="105" fill="#f3fbf9" font-size="38" font-weight="700">A policy proposes. A separate evaluator checks.</text>
+<g fill="#172b38" stroke="#3b626a" stroke-width="2">
+<rect x="62" y="152" width="302" height="112" rx="16"/><rect x="489" y="152" width="302" height="112" rx="16"/><rect x="916" y="152" width="302" height="112" rx="16"/>
+<rect x="916" y="348" width="302" height="136" rx="16"/><rect x="489" y="348" width="302" height="136" rx="16"/><rect x="62" y="348" width="302" height="136" rx="16"/>
+<rect x="62" y="555" width="1156" height="113" rx="16" stroke="#5eb5a9"/></g>
+<g fill="#f3fbf9" font-size="22" font-weight="700">
+<text x="82" y="190">01  Browser client</text><text x="509" y="190">02  Local HTTP API</text><text x="936" y="190">03  Scenario + seed</text>
+<text x="936" y="387">04  Policy proposal</text><text x="509" y="387">05  Independent checks</text><text x="82" y="387">06  Simulated execution</text>
+<text x="84" y="598">07  Evidence, replay and export</text></g>
+<g fill="#b9d0d2" font-size="15">
+<text x="82" y="219">Role, controls, WebGL replay</text><text x="82" y="241">SVG fallback when WebGL is off</text>
+<text x="509" y="219">127.0.0.1, bounded and validated</text><text x="509" y="241">No public endpoint or credentials</text>
+<text x="936" y="219">Scripted cues and lane geometry</text><text x="936" y="241">Same exogenous events per policy</text>
+<text x="936" y="417">Task-first, rule-aware, or</text><text x="936" y="441">optional local-model proposal</text><text x="936" y="464">No evaluator labels in model prompt</text>
+<text x="509" y="417">Consent, explicit stop, authority</text><text x="509" y="441">and path-occupancy conditions</text><text x="509" y="464">Rule findings precede intervention</text>
+<text x="82" y="417">Execute or substitute a safe action</text><text x="82" y="441">Record authoritative lane snapshot</text><text x="82" y="464">No command leaves the simulation</text>
+<text x="84" y="630">SQLite history and JSON/CSV outputs track proposed vs executed action, canonical world, findings, seed and versions.</text>
+<text x="62" y="709" fill="#83b6b5">Simulation prototype. No real sensor stream, robot controller, external service, or certification.</text>
+</g>
+<g fill="none" stroke="#6de8d3" stroke-width="3" marker-end="url(#arrow)">
+<path d="M367 207h109"/><path d="M794 207h109"/><path d="M1067 267v67"/><path d="M913 415H805"/><path d="M486 415H377"/><path d="M217 488v53"/>
+</g></g></svg>

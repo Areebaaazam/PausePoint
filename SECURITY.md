@@ -1,0 +1,9 @@
+# Security and limitations
+
+PausePoint is a loopback-only prototype. Use its launcher on a trusted single-user workstation; do not expose it via a tunnel, proxy, published port or reverse proxy. Same-device processes are trusted; this demo does not have authentication, multi-tenant isolation or database encryption. Local SQLite runs contain simulated cue text; do not add sensitive data. Deleting the private local database removes app history.
+
+Controls: explicit static file allowlist, strict localhost Host and same-origin browser mutations, JSON type/schema/size validation, output escaping via browser textContent, restrictive CSP, protected download attachment names, formula-safe CSV cells, no ambient proxy or redirect handling for Ollama, fixed loopback model destinations, bounded generation per run, no autonomous commands, no remote robot access. Scenarios and model output are data, never shell instructions. Model advice cannot modify independent rule definitions or deploy actions. Concurrent mutations are limited. 100 recent runs and 40 custom scenarios are retained; full multi-process quota management is not in scope.
+
+Verification and tooling results are documented separately. Security controls do not guarantee freedom from vulnerabilities and do not make the simulated evaluator suitable for use around people.
+
+Final-release hardening: explicit SQLite schema version and non-destructive upgrade of unversioned preview files; newer versions fail closed. The HTTP layer returns controlled storage-read failures, rejects duplicate/non-finite JSON values and retains bounded request size and single-run mutation. Windows browser launch now occurs only after the app has successfully bound the loopback address. Versioned scene snapshots prevent the renderer from fabricating geometry based on divergent policy positions. See the independent audit for exclusions and verification scope.
