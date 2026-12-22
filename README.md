@@ -2,7 +2,7 @@
 <h1 align="center">PausePoint</h1>
 <p align="center"><em>The safest move isn’t always a move.</em></p>
 <p align="center">A service-robot behavior test bench with paired policy replay, step-by-step evidence, and reproducible experiments.</p>
-<p align="center"><a href="#product-showcase">Showcase</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="#experimental-results">Results</a> · <a href="#installation">Install</a> · <a href="docs/JUDGE-FAQ.md">Judge FAQ</a></p>
+<p align="center"><a href="https://areebaaazam.github.io/PausePoint/">Open web demo</a> · <a href="#product-showcase">Showcase</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="#experimental-results">Results</a> · <a href="#installation">Install</a> · <a href="docs/JUDGE-FAQ.md">Judge FAQ</a></p>
 
 [![PausePoint landing page with its 3D office preview](assets/screenshots/showcase/home.webp)](assets/screenshots/final-3d/01-landing.png)
 
@@ -77,6 +77,10 @@ A prior genuine local llama.cpp diagnostic got **3 of 4 actions accepted**. One 
 ## Technology stack
 
 Python 3.10+ and standard-library HTTP/SQLite, plain HTML/CSS/JavaScript, procedural WebGL with SVG fallback, Python unittest, and optional Playwright. The offline runtime has no third-party app dependencies.
+
+## Try in your browser
+
+[Open the public GitHub Pages replay demo](https://areebaaazam.github.io/PausePoint/). It uses recorded, reproducible Python simulator traces for all 20 built-in scenarios, four seeds, and both evaluation modes. The same 3D/SVG playback, evidence, benchmark and report exports are available without installing Python. Live local-model inference, custom scenarios and persistent database history require the full local application below.
 
 ## Installation
 
